@@ -3,7 +3,7 @@
 -- Player Level Progress Migration
 -- Stores successfully completed sublevels for each player.
 
-CREATE TABLE player_level_progress (
+CREATE TABLE IF NOT EXISTS player_level_progress (
     id BIGINT NOT NULL AUTO_INCREMENT,
     player_id BIGINT NOT NULL,
     main_level_id INT NOT NULL,
