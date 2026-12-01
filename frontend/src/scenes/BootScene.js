@@ -43,12 +43,11 @@ export default class BootScene extends Phaser.Scene {
             '/assets/audio/button-click.mp3'
         );
 
-        //Reserved for the animal rescue success sound.
 
-        // this.load.audio(
-        //     'successSound',
-        //     '/assets/audio/success.mp3'
-        // );
+        this.load.audio(
+             'successSound',
+             '/assets/audio/success.mp3'
+        );
 
         this.load.image(
             'mainMenuBackground',
