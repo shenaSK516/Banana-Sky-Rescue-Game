@@ -10,6 +10,8 @@ import EmailRecoveryScene from '../scenes/EmailRecoveryScene.js';
 import OTPVerificationScene from '../scenes/OTPVerificationScene.js';
 import EmailVerifiedScene from '../scenes/EmailVerifiedScene.js';
 import AuthenticatedMainMenuScene from '../scenes/AuthenticatedMainMenuScene.js';
+import LevelSelectionScene from '../scenes/LevelSelectionScene.js';
+import SublevelSelectionScene from '../scenes/SublevelSelectionScene.js';
 
 const gameConfig = {
     type: Phaser.AUTO,
@@ -38,7 +40,9 @@ const gameConfig = {
         EmailRecoveryScene,
         OTPVerificationScene,
         EmailVerifiedScene,
-        AuthenticatedMainMenuScene
+        AuthenticatedMainMenuScene,
+        LevelSelectionScene,
+        SublevelSelectionScene
     ]
 };
 
