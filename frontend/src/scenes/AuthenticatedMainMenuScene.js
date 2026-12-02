@@ -12,7 +12,7 @@ export default class AuthenticatedMainMenuScene extends Phaser.Scene {
     create() {
         const { width, height } = this.scale;
 
-        this.menuBusy = false;
+        this.menuBusy = true;
 
 
         // Background
