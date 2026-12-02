@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.bananaskyrescue.backend.entity.Player;
+import com.bananaskyrescue.backend.entity.PlayerLevelProgress;
 import com.bananaskyrescue.backend.entity.PlayerLevelScore;
+import com.bananaskyrescue.backend.repository.PlayerLevelProgressRepository;
 import com.bananaskyrescue.backend.repository.PlayerLevelScoreRepository;
 import com.bananaskyrescue.backend.repository.PlayerRepository;
 
@@ -19,15 +21,21 @@ public class PlayerLevelScoreService {
     private final PlayerRepository playerRepository;
     private final PlayerLevelScoreRepository scoreRepository;
 
+    // Repository for tracking completed levels.
+    private final PlayerLevelProgressRepository progressRepository;
+
     public PlayerLevelScoreService(
             PlayerRepository playerRepository,
-            PlayerLevelScoreRepository scoreRepository) {
+            PlayerLevelScoreRepository scoreRepository,
+            PlayerLevelProgressRepository progressRepository) {
 
         this.playerRepository = playerRepository;
         this.scoreRepository = scoreRepository;
+        this.progressRepository = progressRepository;
     }
 
-    // SAVE PLAYER'S BEST LEVEL SCORE
+    // SAVE PLAYER'S COMPLETED LEVEL SCORE
+
 
     @Transactional
     public SavedScore saveLevelScore(
@@ -38,32 +46,52 @@ public class PlayerLevelScoreService {
             int activeSeconds,
             int remainingEnergy) {
 
-        // For now, only Sunny Skies 1/3 is playable.
-        if (mainLevelId != 1 || sublevelId != 1) {
+        // VALIDATE MAIN LEVEL AND SUBLEVEL
+
+        // Currently supports all three Sunny Skies sublevels.
+        if (
+                mainLevelId != 1 ||
+                sublevelId < 1 ||
+                sublevelId > 3
+        ) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Score saving is not enabled for this level"
+                    "Unsupported level or sublevel"
             );
         }
 
-        // Sunny Skies 1/3 requires one animal rescue.
-        if (rescuedAnimals != 1) {
+        // VALIDATE REQUIRED ANIMAL RESCUES
+
+        // Sunny Skies 1/3: 1 animal
+        // Sunny Skies 2/3: 2 animals
+        // Sunny Skies 3/3: 3 animals
+
+        int requiredRescues = sublevelId;
+
+        if (rescuedAnimals != requiredRescues) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "The required animal rescue is incomplete"
+                    "Incorrect number of rescued animals"
             );
         }
 
-        // Validate active gameplay duration.
+
+        // VALIDATE GAMEPLAY DURATION
+
+
         if (activeSeconds < 0 || activeSeconds > 3600) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid gameplay duration"
             );
         }
 
-        // Validate remaining energy.
+        // VALIDATE REMAINING BANANA ENERGY
+
         if (remainingEnergy < 1 || remainingEnergy > 100) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid remaining energy"
@@ -84,7 +112,7 @@ public class PlayerLevelScoreService {
         int calculatedScore =
                 rescuePoints + timeBonus + energyBonus;
 
-        // FIND THE AUTHENTICATED PLAYER
+        // FIND AUTHENTICATED PLAYER
 
         Player player = playerRepository
                 .findByUsername(username)
@@ -95,24 +123,49 @@ public class PlayerLevelScoreService {
                         )
                 );
 
+        // VALIDATE SUBLEVEL UNLOCKING
+
+        // Level 1 has no prerequisite.
+        // Level 2 requires Level 1 completion.
+        // Level 3 requires Level 2 completion.
+
+        if (sublevelId > 1) {
+
+            boolean previousLevelCompleted =
+                    progressRepository
+                            .existsByPlayer_IdAndMainLevelIdAndSublevelId(
+                                    player.getId(),
+                                    mainLevelId,
+                                    sublevelId - 1
+                            );
+
+            if (!previousLevelCompleted) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Complete the previous sublevel first"
+                );
+            }
+        }
+
         // FIND EXISTING PERSONAL BEST
 
         Optional<PlayerLevelScore> existingScore =
                 scoreRepository
-                .findByPlayer_IdAndMainLevelIdAndSublevelId(
-                        player.getId(),
-                        mainLevelId,
-                        sublevelId
-                );
+                        .findByPlayer_IdAndMainLevelIdAndSublevelId(
+                                player.getId(),
+                                mainLevelId,
+                                sublevelId
+                        );
 
         PlayerLevelScore scoreRecord;
         boolean newPersonalBest;
 
         if (existingScore.isPresent()) {
 
-            // The player has completed this level before.
             scoreRecord = existingScore.get();
 
+            // Update only if the new score is better.
             newPersonalBest = scoreRecord.updateBestScore(
                     calculatedScore,
                     rescuedAnimals,
@@ -122,7 +175,7 @@ public class PlayerLevelScoreService {
 
         } else {
 
-            // First completed score for this level.
+            // First successful completion of this sublevel.
             scoreRecord = new PlayerLevelScore(
                     player,
                     mainLevelId,
@@ -136,12 +189,42 @@ public class PlayerLevelScoreService {
             newPersonalBest = true;
         }
 
-        // Save only a first attempt or an improved score.
+
+        // SAVE PERSONAL BEST SCORE
+
+        // Only save an initial or improved best score.
         if (newPersonalBest) {
+
             scoreRepository.save(scoreRecord);
         }
 
-        // RETURN SCORE RESULT
+        // SAVE LEVEL COMPLETION PROGRESS
+
+        // Completion is separate from personal best.
+        // A successful replay must not create duplicate
+        // completion records.
+
+        boolean alreadyCompleted =
+                progressRepository
+                        .existsByPlayer_IdAndMainLevelIdAndSublevelId(
+                                player.getId(),
+                                mainLevelId,
+                                sublevelId
+                        );
+
+        if (!alreadyCompleted) {
+
+            PlayerLevelProgress completedLevel =
+                    new PlayerLevelProgress(
+                            player,
+                            mainLevelId,
+                            sublevelId
+                    );
+
+            progressRepository.save(completedLevel);
+        }
+
+        // RETURN SAVED SCORE RESULT
 
         return new SavedScore(
                 mainLevelId,
@@ -151,6 +234,8 @@ public class PlayerLevelScoreService {
                 newPersonalBest
         );
     }
+
+    // SCORE RESPONSE
 
     public record SavedScore(
             int mainLevelId,
