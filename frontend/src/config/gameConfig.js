@@ -1,5 +1,6 @@
 
-import Phaser, { DOM } from 'phaser';
+import Phaser from 'phaser';
+
 import BootScene from '../scenes/BootScene.js';
 import OpeningScene from '../scenes/OpeningScene.js';
 import MainMenuScene from '../scenes/MainMenuScene.js';
@@ -12,8 +13,8 @@ import AuthenticatedMainMenuScene from '../scenes/AuthenticatedMainMenuScene.js'
 import LevelSelectionScene from '../scenes/LevelSelectionScene.js';
 import SublevelSelectionScene from '../scenes/SublevelSelectionScene.js';
 import GameplayScene from '../scenes/GameplayScene.js';
-import ProfileScene from '../scenes/ProfileScene.js';
 import LeaderboardScene from '../scenes/LeaderboardScene.js';
+import ProfileScene from '../scenes/ProfileScene.js';
 
 const gameConfig = {
     type: Phaser.AUTO,
@@ -46,9 +47,8 @@ const gameConfig = {
         LevelSelectionScene,
         SublevelSelectionScene,
         GameplayScene,
-        ProfileScene,
-        LeaderboardScene
-
+        LeaderboardScene,
+        ProfileScene
     ]
 };
 
