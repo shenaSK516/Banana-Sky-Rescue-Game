@@ -4703,6 +4703,38 @@ const windyLevel1Layout = [
                     }
                 ]
 
+            : isRainbowLevel1
+                ? [
+                    // RAINBOW VALLEY 1/3: THREE ANIMALS
+
+                    // BABY DOG
+                    {
+                        id: 'dog-rainbow-1',
+                        type: 'dog',
+                        texture: 'dogWorried',
+                        happyFaceKey: 'dogHappyFace',
+                        widthRatio: 0.065
+                    },
+
+                    // BABY ELEPHANT
+                    {
+                        id: 'elephant-rainbow-1',
+                        type: 'elephant',
+                        texture: 'elephantWorried',
+                        happyFaceKey: 'elephantHappyFace',
+                        widthRatio: 0.070
+                    },
+
+                    // BABY GIRAFFE
+                    {
+                        id: 'giraffe-rainbow-1',
+                        type: 'giraffe',
+                        texture: 'giraffeWorried',
+                        happyFaceKey: 'giraffeHappyFace',
+                        widthRatio: 0.070
+                    }
+                ]
+
             : isStormLevel3
              ? [
                 // STORM RESCUE 3/3: FOUR ANIMALS
@@ -6361,7 +6393,7 @@ const cloudPositions = sublevel === 1
                     this.cache.audio.exists('successSound')
                 ) {
                     this.sound.play('successSound', {
-                        volume: 0.7
+                        volume: 0.9
                     });
                 }
 
