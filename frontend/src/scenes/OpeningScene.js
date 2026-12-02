@@ -156,7 +156,7 @@ export default class OpeningScene extends Phaser.Scene {
 
             this.sessionCheckInProgress = false;
 
-            if (error.status === 401) {
+            if (error.status === 401 || error.status === 403) {
                 this.registry.remove('authenticatedPlayer');
                 this.scene.start('MainMenuScene');
                 return;
