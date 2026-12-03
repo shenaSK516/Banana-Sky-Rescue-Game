@@ -1,5 +1,6 @@
 
-import Phaser, { DOM } from 'phaser';
+import Phaser from 'phaser';
+
 import BootScene from '../scenes/BootScene.js';
 import OpeningScene from '../scenes/OpeningScene.js';
 import MainMenuScene from '../scenes/MainMenuScene.js';
@@ -12,13 +13,13 @@ import AuthenticatedMainMenuScene from '../scenes/AuthenticatedMainMenuScene.js'
 import LevelSelectionScene from '../scenes/LevelSelectionScene.js';
 import SublevelSelectionScene from '../scenes/SublevelSelectionScene.js';
 import GameplayScene from '../scenes/GameplayScene.js';
-import ProfileScene from '../scenes/ProfileScene.js';
 import LeaderboardScene from '../scenes/LeaderboardScene.js';
 import MfaSetupScene from '../scenes/MfaSetupScene.js';
 import MfaVerificationScene from '../scenes/MfaVerificationScene.js';
 import MfaReconnectScene from '../scenes/MfaReconnectScene.js';
 import HowToPlayScene from '../scenes/HowToPlayScene.js';
 
+import ProfileScene from '../scenes/ProfileScene.js';
 
 const gameConfig = {
     type: Phaser.AUTO,

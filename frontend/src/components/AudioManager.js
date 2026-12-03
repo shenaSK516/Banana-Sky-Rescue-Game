@@ -121,23 +121,10 @@ export default class AudioManager {
     }
 
     static playSuccess(scene) {
-        console.log('Success sound check:', {
-            soundEnabled: this.soundEnabled,
-            audioLoaded: scene.cache.audio.exists('successSound')
-        });
-
-        if (!this.soundEnabled) {
-            console.warn('Success sound is disabled.');
-            return;
-        }
-
-        if (!scene.cache.audio.exists('successSound')) {
-            console.error('successSound is not loaded. Check BootScene.js.');
-            return;
-        }
+        if (!this.soundEnabled) return;
 
         scene.sound.play('successSound', {
-            volume: 0.9
+            volume: 0.7
         });
     }
 }
